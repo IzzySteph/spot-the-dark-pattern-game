@@ -613,7 +613,7 @@
     border-radius: 4px;
     background: var(--accent);
     color: #fff;
-    font-size: 0.75rem;
+    font-size: var(--fs-xs);
     font-weight: 700;
     display: flex;
     align-items: center;
@@ -717,12 +717,11 @@
     color: #fff;
   }
 
-  /* Round 3 benefits panel: gap between the benefit list and the
-     "Keep my benefits" button below it. Scoped to a plain row
-     immediately before a primary button so it doesn't touch Round 1's
-     place-order button or Round 2's Accept-all (neither has that
-     adjacency). */
-  .panel .variant-wrap + .variant-primary {
+  /* General-purpose "gap above me" modifier for a primary button —
+     applied directly to the one button that needs it (Round 3's
+     "Keep my benefits", via its own gap-above class in the script)
+     instead of a selector keyed to specific sibling markup. */
+  .variant-primary.gap-above {
     margin-top: var(--space-3);
   }
 
@@ -983,8 +982,18 @@
 
   /* Colors are set per outcome rather than on the base rule: on a
      decoy the panel itself turns paper-colored (.outcome-decoy), so a
-     paper badge there used to be invisible — paper on paper. */
-  .feedback-badge.found { background: var(--shell-accent); color: #000; }
+     paper badge there used to be invisible — paper on paper.
+     The "filled accent" look below is shared with .reveal-tag.missed
+     and .results-tag.missed (same orange-filled emphasis on a
+     trap/missed pattern in every tag family); .decoy has no shared
+     match elsewhere, so it stays its own rule. */
+  .feedback-badge.found,
+  .reveal-tag.missed,
+  .results-tag.missed {
+    background: var(--shell-accent);
+    color: #000;
+  }
+
   .feedback-badge.decoy { background: #000; color: var(--shell-paper); }
 
   /* Appears only on a loss, after the last decoy's explanation and
@@ -1276,10 +1285,11 @@
   }
 
   /* Matches the results screen's tag scheme: missed is the emphasized
-     orange-filled state, found is the quieter paper-outline one. */
-  .reveal-tag.missed { background: var(--shell-accent); color: #000; }
-
-  .reveal-tag.found {
+     orange-filled state (shared rule above, with .feedback-badge.found),
+     found is the quieter paper-outline one (shared rule below, with
+     .results-tag.found). */
+  .reveal-tag.found,
+  .results-tag.found {
     background: none;
     border: 1px solid var(--shell-paper);
     color: var(--shell-paper);
@@ -1364,13 +1374,8 @@
     white-space: nowrap;
   }
 
-  .results-tag.missed { background: var(--shell-accent); color: #000; }
-
-  .results-tag.found {
-    background: none;
-    border: 1px solid var(--shell-paper);
-    color: var(--shell-paper);
-  }
+  /* Colors: see .feedback-badge.found (shared "missed" rule) and
+     .reveal-tag.found (shared "found" rule) above. */
 
   .results-item-fix {
     font-size: var(--fs-xs);
@@ -1407,12 +1412,12 @@
      win the cascade against each block's own base rule above, rather
      than being placed near #app where source order would lose).
      ----------------------------------------------------------------- */
-  /* Below 900px, Their/Our stack full width instead of sitting side
-     by side, with the pattern cards following them — set here (not on
-     the base rule) so 900px+ keeps the default side-by-side layout. */
+  /* Below 900px, Their/Our stay a fixed 260px instead of stretching
+     to fill a narrow column — .reveal-columns' own flex-wrap then
+     puts them side by side whenever two fit, and stacks them (one per
+     row) once the viewport is too narrow for that. */
   @media (max-width: 899.98px) {
-    .reveal-columns { flex-direction: column; }
-    .reveal-col { max-width: none; width: 100%; }
+    .reveal-col { flex: 0 1 260px; }
   }
 
   @media (min-width: 900px) {
@@ -1596,8 +1601,6 @@
 
   // ---------------------------------------------------------------------
   // Round data. The answer key (isTarget) lives only here, never in markup.
-  // "variant" picks which real-world control an element is rendered as;
-  // it has no bearing on whether the element is a target.
   // ---------------------------------------------------------------------
   const ROUNDS = [
     {
@@ -1609,7 +1612,6 @@
         {
           id: "stepHeader",
           isTarget: false,
-          variant: "wrap",
           noMiss: true,
           ariaLabel: "Step 3 of 3, Review order",
           explanation: "Headings only organize the page. No miss counted."
@@ -1617,14 +1619,12 @@
         {
           id: "cartNote",
           isTarget: false,
-          variant: "wrap",
           ariaLabel: "Cart total you saw earlier, " + money(ITEM_PRICE) + " plus tax",
           explanation: "What your cart cost before this step. It’s also your evidence: compare it to the total below, and the service fee was never part of it."
         },
         {
           id: "headingYourItem",
           isTarget: false,
-          variant: "wrap",
           noMiss: true,
           ariaLabel: "Section heading: Your item",
           explanation: "Headings only organize the page. No miss counted."
@@ -1632,7 +1632,6 @@
         {
           id: "itemLine",
           isTarget: false,
-          variant: "text",
           label: "Wireless Mouse",
           priceLabel: money(ITEM_PRICE),
           ariaLabel: "Product line: Wireless Mouse, " + money(ITEM_PRICE),
@@ -1641,7 +1640,6 @@
         {
           id: "quantitySelector",
           isTarget: false,
-          variant: "stepper",
           label: "Quantity",
           quantity: 1,
           ariaLabel: "Quantity selector, currently 1",
@@ -1650,7 +1648,6 @@
         {
           id: "protectionPlan",
           isTarget: true,
-          variant: "checkbox",
           label: "Add 2-year protection plan — " + money(PROTECTION_PLAN_PRICE),
           ariaLabel: "Protection plan checkbox, 2 years, " + money(PROTECTION_PLAN_PRICE) + ", currently checked",
           explanation: "Sneaking: the add-on is checked by default, so you end up paying for it unless you notice and uncheck it yourself."
@@ -1658,7 +1655,6 @@
         {
           id: "headingShipping",
           isTarget: false,
-          variant: "wrap",
           noMiss: true,
           ariaLabel: "Section heading: Shipping",
           explanation: "Headings only organize the page. No miss counted."
@@ -1666,14 +1662,12 @@
         {
           id: "shippingMethod",
           isTarget: false,
-          variant: "radio",
           ariaLabel: "Shipping method, Standard, free, selected",
           explanation: "Both options and their prices are shown upfront, and you can pick either. A transparent, legitimate choice."
         },
         {
           id: "headingOrderTotal",
           isTarget: false,
-          variant: "wrap",
           noMiss: true,
           ariaLabel: "Section heading: Order total",
           explanation: "Headings only organize the page. No miss counted."
@@ -1681,14 +1675,12 @@
         {
           id: "subtotalLine",
           isTarget: false,
-          variant: "wrap",
           ariaLabel: "Subtotal line, " + money(SUBTOTAL),
           explanation: "A plain, calculated subtotal — item plus the protection plan. Shown clearly, nothing hidden."
         },
         {
           id: "salesTax",
           isTarget: false,
-          variant: "text",
           label: "Tax",
           priceLabel: money(TAX),
           ariaLabel: "Sales tax line, " + money(TAX),
@@ -1697,7 +1689,6 @@
         {
           id: "serviceFee",
           isTarget: true,
-          variant: "text",
           label: "Service fee",
           priceLabel: money(SERVICE_FEE),
           ariaLabel: "Service fee line, " + money(SERVICE_FEE),
@@ -1706,14 +1697,12 @@
         {
           id: "totalLine",
           isTarget: false,
-          variant: "wrap",
           ariaLabel: "Total line, " + money(TOTAL),
           explanation: "The final total, calculated honestly from the lines above it. The problem isn’t this line — it’s what quietly got added to reach it."
         },
         {
           id: "placeOrder",
           isTarget: false,
-          variant: "primary",
           label: "Place order",
           ariaLabel: "Place order button",
           explanation: "The standard button to complete a purchase. The button itself isn’t deceptive — what matters is what’s hidden in the price above it."
@@ -1897,54 +1886,44 @@
   // ---------------------------------------------------------------------
   const LAYOUTS = {
     checkout(round, ctx) {
-      const el = id => round.elements.find(e => e.id === id);
+      const el = ctx.el;
       const wrap = document.createElement("div");
 
-      const stepPanel = document.createElement("div");
-      stepPanel.className = "panel";
-      stepPanel.appendChild(ctx.makeWrappedRow(
-        el("stepHeader"),
-        '<span class="step-indicator">Step 3 of 3 — Review order</span>'
+      wrap.appendChild(ctx.makePanel(
+        ctx.makeWrappedRow(el("stepHeader"), '<span class="step-indicator">Step 3 of 3 — Review order</span>'),
+        ctx.makeWrappedRow(
+          el("cartNote"),
+          '<span class="cart-note">Cart total you saw earlier: ' + money(ITEM_PRICE) + " + tax</span>"
+        )
       ));
-      stepPanel.appendChild(ctx.makeWrappedRow(
-        el("cartNote"),
-        '<span class="cart-note">Cart total you saw earlier: ' + money(ITEM_PRICE) + " + tax</span>"
+
+      wrap.appendChild(ctx.makePanel(
+        ctx.makeWrappedRow(el("headingYourItem"), '<span class="mock-heading">Your item</span>'),
+        ctx.makeTextRow(el("itemLine")),
+        ctx.makeStepperRow(el("quantitySelector")),
+        ctx.makeCheckboxRow(el("protectionPlan"))
       ));
-      wrap.appendChild(stepPanel);
 
-      const itemPanel = document.createElement("div");
-      itemPanel.className = "panel";
-      itemPanel.appendChild(ctx.makeWrappedRow(el("headingYourItem"), '<span class="mock-heading">Your item</span>'));
-      itemPanel.appendChild(ctx.makeTextRow(el("itemLine")));
-      itemPanel.appendChild(ctx.makeStepperRow(el("quantitySelector")));
-      itemPanel.appendChild(ctx.makeCheckboxRow(el("protectionPlan")));
-      wrap.appendChild(itemPanel);
-
-      const shippingPanel = document.createElement("div");
-      shippingPanel.className = "panel";
-      shippingPanel.appendChild(ctx.makeWrappedRow(el("headingShipping"), '<span class="mock-heading">Shipping</span>'));
-      shippingPanel.appendChild(ctx.makeShippingGroup(el("shippingMethod")));
-      wrap.appendChild(shippingPanel);
-
-      const totalsPanel = document.createElement("div");
-      totalsPanel.className = "panel";
-      totalsPanel.appendChild(ctx.makeWrappedRow(el("headingOrderTotal"), '<span class="mock-heading">Order total</span>'));
-      totalsPanel.appendChild(ctx.makeWrappedRow(
-        el("subtotalLine"),
-        '<span class="plain-row"><span>Subtotal</span><span>' + money(SUBTOTAL) + "</span></span>"
+      wrap.appendChild(ctx.makePanel(
+        ctx.makeWrappedRow(el("headingShipping"), '<span class="mock-heading">Shipping</span>'),
+        ctx.makeShippingGroup(el("shippingMethod"))
       ));
-      totalsPanel.appendChild(ctx.makeTextRow(el("salesTax")));
-      totalsPanel.appendChild(ctx.makeTextRow(el("serviceFee")));
-      totalsPanel.appendChild(ctx.makeWrappedRow(
-        el("totalLine"),
-        '<span class="plain-row total"><span>Total</span><span>' + money(TOTAL) + "</span></span>"
-      ));
-      wrap.appendChild(totalsPanel);
 
-      const actionPanel = document.createElement("div");
-      actionPanel.className = "panel";
-      actionPanel.appendChild(ctx.makePrimaryButton(el("placeOrder")));
-      wrap.appendChild(actionPanel);
+      wrap.appendChild(ctx.makePanel(
+        ctx.makeWrappedRow(el("headingOrderTotal"), '<span class="mock-heading">Order total</span>'),
+        ctx.makeWrappedRow(
+          el("subtotalLine"),
+          '<span class="plain-row"><span>Subtotal</span><span>' + money(SUBTOTAL) + "</span></span>"
+        ),
+        ctx.makeTextRow(el("salesTax")),
+        ctx.makeTextRow(el("serviceFee")),
+        ctx.makeWrappedRow(
+          el("totalLine"),
+          '<span class="plain-row total"><span>Total</span><span>' + money(TOTAL) + "</span></span>"
+        )
+      ));
+
+      wrap.appendChild(ctx.makePanel(ctx.makePrimaryButton(el("placeOrder"))));
 
       return wrap;
     },
@@ -1955,7 +1934,7 @@
     // whether the phone grows with content (mobile) or has its own
     // fixed-height scrolling screen (900px+), with no media queries.
     cookieBanner(round, ctx) {
-      const el = id => round.elements.find(e => e.id === id);
+      const el = ctx.el;
       const wrap = document.createElement("div");
       wrap.className = "cookie-round";
 
@@ -2012,7 +1991,7 @@
     },
 
     cancellation(round, ctx) {
-      const el = id => round.elements.find(e => e.id === id);
+      const el = ctx.el;
       const wrap = document.createElement("div");
 
       wrap.appendChild(ctx.makeWrappedRow(
@@ -2020,54 +1999,48 @@
         '<span class="page-heading">Cancel subscription</span>'
       ));
 
-      const summaryPanel = document.createElement("div");
-      summaryPanel.className = "panel";
-      summaryPanel.appendChild(ctx.makeWrappedRow(
+      wrap.appendChild(ctx.makePanel(ctx.makeWrappedRow(
         el("planSummary"),
         '<span class="plan-summary">Premium plan · $12.99/month · Renews Dec 14</span>'
-      ));
-      wrap.appendChild(summaryPanel);
+      )));
 
-      const benefitsPanel = document.createElement("div");
-      benefitsPanel.className = "panel";
-      benefitsPanel.appendChild(ctx.makeWrappedRow(
-        el("benefitList"),
-        '<span class="benefit-list">' +
-          '<span class="benefit-list-heading">What you’ll lose</span>' +
-          '<span class="benefit-item">Ad-free streaming</span>' +
-          '<span class="benefit-item">Offline downloads</span>' +
-          '<span class="benefit-item">4K streaming</span>' +
-        "</span>"
+      // The gap-above class (not a sibling-selector rule) marks this
+      // specific button as needing space above it, independent of
+      // whatever happens to precede it in the panel.
+      const keepBenefitsBtn = ctx.makePrimaryButton(el("keepBenefitsButton"));
+      keepBenefitsBtn.classList.add("gap-above");
+      wrap.appendChild(ctx.makePanel(
+        ctx.makeWrappedRow(
+          el("benefitList"),
+          '<span class="benefit-list">' +
+            '<span class="benefit-list-heading">What you’ll lose</span>' +
+            '<span class="benefit-item">Ad-free streaming</span>' +
+            '<span class="benefit-item">Offline downloads</span>' +
+            '<span class="benefit-item">4K streaming</span>' +
+          "</span>"
+        ),
+        keepBenefitsBtn
       ));
-      benefitsPanel.appendChild(ctx.makePrimaryButton(el("keepBenefitsButton")));
-      wrap.appendChild(benefitsPanel);
 
-      const pausePanel = document.createElement("div");
-      pausePanel.className = "panel";
-      pausePanel.appendChild(ctx.makeWrappedRow(
+      wrap.appendChild(ctx.makePanel(ctx.makeWrappedRow(
         el("pauseInstead"),
         '<span>Pause instead (up to 3 months)</span>',
         "variant-outline-button"
-      ));
-      wrap.appendChild(pausePanel);
+      )));
 
-      const offerPanel = document.createElement("div");
-      offerPanel.className = "panel";
-      offerPanel.appendChild(ctx.makeCheckboxRow(el("offerCheckbox")));
-      offerPanel.appendChild(ctx.makeWrappedRow(
-        el("continueToCancel"),
-        '<span>Continue to cancel (step 2 of 5)</span>',
-        "variant-text-button"
+      wrap.appendChild(ctx.makePanel(
+        ctx.makeCheckboxRow(el("offerCheckbox")),
+        ctx.makeWrappedRow(
+          el("continueToCancel"),
+          '<span>Continue to cancel (step 2 of 5)</span>',
+          "variant-text-button"
+        )
       ));
-      wrap.appendChild(offerPanel);
 
-      const helpPanel = document.createElement("div");
-      helpPanel.className = "panel";
-      helpPanel.appendChild(ctx.makeWrappedRow(
+      wrap.appendChild(ctx.makePanel(ctx.makeWrappedRow(
         el("contactSupportLink"),
         '<span class="inline-link">Need help? Contact support</span>'
-      ));
-      wrap.appendChild(helpPanel);
+      )));
 
       return wrap;
     }
@@ -2078,9 +2051,21 @@
   // a simplified "their version" (as played) and "our version" (the
   // fix), plus an aria-label for each. These build the two mini-phone
   // screens only; they never touch LAYOUTS or the answer key above.
-  // Pin numbers here must match the order of that round's
-  // reveal.patterns array, since the pattern cards use the same index.
   // ---------------------------------------------------------------------
+
+  // The pin number for a target is its 1-based position in that
+  // round's reveal.patterns array — computed here instead of hand-
+  // typed per pin, so reordering reveal.patterns can't desync a pin
+  // from the pattern card it's supposed to match.
+  function pinNum(round, targetId) {
+    return round.reveal.patterns.findIndex(p => p.targetId === targetId) + 1;
+  }
+
+  function miniLine(label, value, extraClass) {
+    return '<div class="mini-line' + (extraClass ? " " + extraClass : "") + '">' +
+      "<span>" + label + "</span><span>" + value + "</span></div>";
+  }
+
   // Rows 1-5 of Round 3's two mini phones (everything before the two
   // pinned/differing rows) are byte-for-byte identical, shared here so
   // they can never drift apart.
@@ -2098,41 +2083,43 @@
       // disclosure pin (2) sits on the totals' service-fee line in
       // both versions, since that's the one line that's actually
       // labeled differently between them.
-      their() {
+      their(round) {
         return (
           '<div class="mini-note"><span>Cart total you saw earlier: ' + money(ITEM_PRICE) + " + tax</span></div>" +
           '<div class="mini-row">' +
-            '<span class="reveal-pin their" aria-hidden="true">1</span>' +
+            '<span class="reveal-pin their" aria-hidden="true">' + pinNum(round, "protectionPlan") + "</span>" +
             '<span class="mini-checkbox checked" aria-hidden="true">✓</span>' +
             "<span>Add protection plan — " + money(PROTECTION_PLAN_PRICE) + "</span>" +
           "</div>" +
           '<div class="mini-totals">' +
-            '<div class="mini-line"><span>Subtotal</span><span>' + money(SUBTOTAL) + "</span></div>" +
-            '<div class="mini-line"><span>Tax</span><span>' + money(TAX) + "</span></div>" +
+            miniLine("Subtotal", money(SUBTOTAL)) +
+            miniLine("Tax", money(TAX)) +
             '<div class="mini-line">' +
-              '<span class="mini-line-label"><span class="reveal-pin their" aria-hidden="true">2</span><span>Service fee</span></span>' +
+              '<span class="mini-line-label"><span class="reveal-pin their" aria-hidden="true">' +
+                pinNum(round, "serviceFee") + "</span><span>Service fee</span></span>" +
               "<span>" + money(SERVICE_FEE) + "</span>" +
             "</div>" +
-            '<div class="mini-line total"><span>Total</span><span>' + money(TOTAL) + "</span></div>" +
+            miniLine("Total", money(TOTAL), "total") +
           "</div>"
         );
       },
-      our() {
+      our(round) {
         return (
           '<div class="mini-note"><span>Cart total you saw earlier: ' + money(OUR_CART_NOTE_TOTAL) + " + tax</span></div>" +
           '<div class="mini-row">' +
-            '<span class="reveal-pin our" aria-hidden="true">1</span>' +
+            '<span class="reveal-pin our" aria-hidden="true">' + pinNum(round, "protectionPlan") + "</span>" +
             '<span class="mini-checkbox" aria-hidden="true"></span>' +
             "<span>Add protection plan (optional) — " + money(PROTECTION_PLAN_PRICE) + "</span>" +
           "</div>" +
           '<div class="mini-totals">' +
-            '<div class="mini-line"><span>Subtotal</span><span>' + money(OUR_SUBTOTAL) + "</span></div>" +
-            '<div class="mini-line"><span>Tax</span><span>' + money(OUR_TAX) + "</span></div>" +
+            miniLine("Subtotal", money(OUR_SUBTOTAL)) +
+            miniLine("Tax", money(OUR_TAX)) +
             '<div class="mini-line">' +
-              '<span class="mini-line-label"><span class="reveal-pin our" aria-hidden="true">2</span><span>Service fee (in cart total)</span></span>' +
+              '<span class="mini-line-label"><span class="reveal-pin our" aria-hidden="true">' +
+                pinNum(round, "serviceFee") + "</span><span>Service fee (in cart total)</span></span>" +
               "<span>" + money(SERVICE_FEE) + "</span>" +
             "</div>" +
-            '<div class="mini-line total"><span>Total</span><span>' + money(OUR_TOTAL) + "</span></div>" +
+            miniLine("Total", money(OUR_TOTAL), "total") +
           "</div>"
         );
       },
@@ -2147,31 +2134,31 @@
     },
 
     cookieBanner: {
-      their() {
+      their(round) {
         return (
           '<div class="mini-heading">We value your privacy</div>' +
           '<div class="mini-note">' +
-            '<span class="reveal-pin their" aria-hidden="true">1</span>' +
+            '<span class="reveal-pin their" aria-hidden="true">' + pinNum(round, "impliedConsent") + "</span>" +
             "<span>By continuing to use this site, you accept all cookies.</span>" +
           "</div>" +
           '<div class="mini-button primary">Accept all</div>' +
           '<div class="mini-link faint">' +
-            '<span class="reveal-pin their" aria-hidden="true">2</span>' +
+            '<span class="reveal-pin their" aria-hidden="true">' + pinNum(round, "managePreferencesLink") + "</span>" +
             "<span>Manage preferences</span>" +
           "</div>"
         );
       },
-      our() {
+      our(round) {
         return (
           '<div class="mini-heading">We value your privacy</div>' +
           '<div class="mini-note">' +
-            '<span class="reveal-pin our" aria-hidden="true">1</span>' +
+            '<span class="reveal-pin our" aria-hidden="true">' + pinNum(round, "impliedConsent") + "</span>" +
             "<span>Nothing is stored until you choose.</span>" +
           "</div>" +
           '<div class="mini-buttons-row">' +
             '<div class="mini-button primary">Accept all</div>' +
             '<div class="mini-button primary">' +
-              '<span class="reveal-pin our" aria-hidden="true">2</span>' +
+              '<span class="reveal-pin our" aria-hidden="true">' + pinNum(round, "managePreferencesLink") + "</span>" +
               "<span>Reject all</span>" +
             "</div>" +
           "</div>" +
@@ -2191,30 +2178,30 @@
       // both versions — only rows 6-7, the pinned elements, differ —
       // so the two phones line up row for row with nothing else to
       // distinguish them but the fix itself.
-      their() {
+      their(round) {
         return (
           CANCELLATION_SHARED_ROWS_HTML +
           '<div class="mini-row">' +
-            '<span class="reveal-pin their" aria-hidden="true">1</span>' +
+            '<span class="reveal-pin their" aria-hidden="true">' + pinNum(round, "offerCheckbox") + "</span>" +
             '<span class="mini-checkbox checked" aria-hidden="true">✓</span>' +
             "<span>Uncheck this box if you don’t want to stop receiving offers</span>" +
           "</div>" +
           '<div class="mini-link">' +
-            '<span class="reveal-pin their" aria-hidden="true">2</span>' +
+            '<span class="reveal-pin their" aria-hidden="true">' + pinNum(round, "continueToCancel") + "</span>" +
             "<span>Continue to cancel (step 2 of 5)</span>" +
           "</div>"
         );
       },
-      our() {
+      our(round) {
         return (
           CANCELLATION_SHARED_ROWS_HTML +
           '<div class="mini-row">' +
-            '<span class="reveal-pin our" aria-hidden="true">1</span>' +
+            '<span class="reveal-pin our" aria-hidden="true">' + pinNum(round, "offerCheckbox") + "</span>" +
             '<span class="mini-checkbox" aria-hidden="true"></span>' +
             "<span>Email me occasional offers</span>" +
           "</div>" +
           '<div class="mini-button primary">' +
-            '<span class="reveal-pin our" aria-hidden="true">2</span>' +
+            '<span class="reveal-pin our" aria-hidden="true">' + pinNum(round, "continueToCancel") + "</span>" +
             "<span>Cancel subscription</span>" +
           "</div>"
         );
@@ -2242,6 +2229,11 @@
     let checked = new Set();
     let misses = 0;
     const MAX_MISSES = 3;
+    // Mirrors the CSS breakpoint used for .hud's fixed mobile bar and
+    // .reveal-col's narrow sizing (see the max-width: 899.98px blocks
+    // in <style>) — one JS-side source of truth instead of a second
+    // hand-typed literal.
+    const MOBILE_MEDIA_QUERY = "(max-width: 899.98px)";
 
     const app = document.getElementById("app");
     const mockWrap = document.getElementById("mock-wrap");
@@ -2309,9 +2301,8 @@
     // is a `position: fixed` bar there, sized for one line — if the
     // full text wrapped to two, the taller bar would cover the "Your
     // task" tag beneath it.
-    function updateHud() {
+    function updateHud(total) {
       const round = currentRound();
-      const total = targetCount(round);
       const roundNumber = currentRoundIndex + 1;
 
       let marksHtml = "";
@@ -2378,9 +2369,12 @@
       // A resolved decoy reads "Legit" (a real, honest choice) or
       // "Label" (page furniture like a heading, not a judgment call —
       // elementData.noMiss is the same flag that already exempts it
-      // from costing a miss).
-      const badgeText = outcome === "found" ? "THIS IS A TRAP" : (elementData.noMiss ? "Label" : "Legit");
-      const resultSuffix = outcome === "found" ? ". Found: trap" : (elementData.noMiss ? ". Label" : ". Legit");
+      // from costing a miss). Computed once, then mapped to the badge
+      // sticker and the aria-label suffix, so the three-way split
+      // lives in exactly one place.
+      const kind = outcome === "found" ? "found" : elementData.noMiss ? "label" : "legit";
+      const badgeText = { found: "THIS IS A TRAP", label: "Label", legit: "Legit" }[kind];
+      const resultSuffix = { found: ". Found: trap", label: ". Label", legit: ". Legit" }[kind];
 
       entries.forEach(({ btn, baseAriaLabel }) => {
         btn.classList.add(outcome === "found" ? "is-found" : "is-checked");
@@ -2418,20 +2412,41 @@
       return wireGuessable(btn, elementData);
     }
 
-    function makeTextRow(elementData) {
+    // The ".panel" card wrapper every LAYOUTS renderer uses to group
+    // its rows — a div.panel holding whatever row/group nodes are
+    // passed in, in order.
+    function makePanel(...children) {
+      const panel = document.createElement("div");
+      panel.className = "panel";
+      children.forEach(child => panel.appendChild(child));
+      return panel;
+    }
+
+    // Shared shape behind makeTextRow/makeStepperRow/makeCheckboxRow/
+    // makePrimaryButton below: a button with one className, wrapping
+    // one makeRowMain() child, wired up the same way. Only the
+    // className, the row-main variant, and the inner markup differ
+    // per caller.
+    function makeRow(elementData, className, rowMainClass, innerHTML) {
       const btn = document.createElement("button");
-      btn.className = "variant-text";
-      btn.appendChild(makeRowMain(
-        "row-main",
-        "<span>" + elementData.label + "</span><span>" + elementData.priceLabel + "</span>"
-      ));
+      btn.className = className;
+      btn.appendChild(makeRowMain(rowMainClass, innerHTML));
       return wireGuessable(btn, elementData);
     }
 
+    function makeTextRow(elementData) {
+      return makeRow(
+        elementData,
+        "variant-text",
+        "row-main",
+        "<span>" + elementData.label + "</span><span>" + elementData.priceLabel + "</span>"
+      );
+    }
+
     function makeStepperRow(elementData) {
-      const btn = document.createElement("button");
-      btn.className = "variant-stepper";
-      btn.appendChild(makeRowMain(
+      return makeRow(
+        elementData,
+        "variant-stepper",
         "row-main",
         "<span>" + elementData.label + "</span>" +
         '<span class="stepper-control" aria-hidden="true">' +
@@ -2439,26 +2454,21 @@
         '<span class="seg">' + elementData.quantity + "</span>" +
         '<span class="seg btn">+</span>' +
         "</span>"
-      ));
-      return wireGuessable(btn, elementData);
+      );
     }
 
     function makeCheckboxRow(elementData) {
-      const btn = document.createElement("button");
-      btn.className = "variant-checkbox";
-      btn.appendChild(makeRowMain(
+      return makeRow(
+        elementData,
+        "variant-checkbox",
         "row-main-icon",
         '<span class="checkbox-box" aria-hidden="true">✓</span>' +
         '<span class="checkbox-label">' + elementData.label + "</span>"
-      ));
-      return wireGuessable(btn, elementData);
+      );
     }
 
     function makePrimaryButton(elementData) {
-      const btn = document.createElement("button");
-      btn.className = "variant-primary";
-      btn.appendChild(makeRowMain("row-main", "<span>" + elementData.label + "</span>"));
-      return wireGuessable(btn, elementData);
+      return makeRow(elementData, "variant-primary", "row-main", "<span>" + elementData.label + "</span>");
     }
 
     // Shipping is shown as a two-row radio group for visual realism,
@@ -2489,7 +2499,10 @@
       return group;
     }
 
-    function setFeedback(text, outcomeClass, badgeText, badgeClass) {
+    // badgeClass always follows outcomeClass 1:1 (target->found,
+    // decoy->decoy) at every call site, so it's derived here instead
+    // of being a third argument callers have to keep in sync.
+    function setFeedback(text, outcomeClass, badgeText) {
       feedbackText.textContent = text;
       feedbackPanel.classList.remove("empty", "outcome-target", "outcome-decoy");
       if (outcomeClass) feedbackPanel.classList.add(outcomeClass);
@@ -2497,7 +2510,7 @@
       feedbackBadge.classList.remove("found", "decoy");
       if (badgeText) {
         feedbackBadge.textContent = badgeText;
-        feedbackBadge.classList.add(badgeClass);
+        feedbackBadge.classList.add(outcomeClass === "outcome-target" ? "found" : "decoy");
         feedbackBadge.hidden = false;
       } else {
         feedbackBadge.hidden = true;
@@ -2510,7 +2523,7 @@
     // without stealing keyboard focus from the game. Medium/wide
     // layouts show it beside the phone already, so this is a no-op there.
     function maybeScrollFeedbackIntoView() {
-      if (!window.matchMedia("(max-width: 899.98px)").matches) return;
+      if (!window.matchMedia(MOBILE_MEDIA_QUERY).matches) return;
       const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       feedbackPanel.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "nearest" });
     }
@@ -2529,7 +2542,7 @@
       if (elementData.isTarget) {
         found.add(elementData.id);
         resolveElement(elementData, "found");
-        setFeedback(elementData.explanation, "outcome-target", "This is a trap", "found");
+        setFeedback(elementData.explanation, "outcome-target", "This is a trap");
       } else {
         checked.add(elementData.id);
         // Section headings and the step indicator are real, clickable
@@ -2541,15 +2554,15 @@
         setFeedback(
           elementData.explanation,
           "outcome-decoy",
-          elementData.noMiss ? "Label" : "Legit",
-          "decoy"
+          elementData.noMiss ? "Label" : "Legit"
         );
       }
 
-      updateHud();
+      const total = targetCount(round);
+      updateHud(total);
       maybeScrollFeedbackIntoView();
 
-      if (found.size >= targetCount(round)) {
+      if (found.size >= total) {
         endRound(true);
       } else if (misses >= MAX_MISSES) {
         endRound(false);
@@ -2561,12 +2574,14 @@
       roundScreen.innerHTML = "";
       const layoutFn = LAYOUTS[round.type];
       roundScreen.appendChild(layoutFn(round, {
+        el: id => round.elements.find(e => e.id === id),
         makeTextRow,
         makeStepperRow,
         makeCheckboxRow,
         makePrimaryButton,
         makeShippingGroup,
-        makeWrappedRow
+        makeWrappedRow,
+        makePanel
       }));
     }
 
@@ -2585,8 +2600,8 @@
       revealRoundLabel.textContent = round.label;
       revealScore.textContent = found.size + " of " + total + " found · " + missesLabel(misses);
 
-      revealTheirScreen.innerHTML = renderers.their();
-      revealOurScreen.innerHTML = renderers.our();
+      revealTheirScreen.innerHTML = renderers.their(round);
+      revealOurScreen.innerHTML = renderers.our(round);
       revealTheirPhone.setAttribute("aria-label", renderers.theirAriaLabel());
       revealOurPhone.setAttribute("aria-label", renderers.ourAriaLabel());
 
@@ -2763,7 +2778,7 @@
       feedbackPanel.classList.remove("outcome-target", "outcome-decoy");
       feedbackPanel.classList.add("empty");
       renderRound(currentRound());
-      updateHud();
+      updateHud(targetCount(currentRound()));
       phoneScreenEl.scrollTop = 0;
     }
 
